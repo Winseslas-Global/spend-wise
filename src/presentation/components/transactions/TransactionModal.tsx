@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import Select, { StylesConfig } from 'react-select';
 import { Transaction } from '../../../domain/entities/Transaction';
 import { Button } from '../common/Button';
+import { useAuth } from '../../../components/auth/AuthProvider';
 import { useCategories } from '../../../application/hooks/useCategories';
 
 interface TransactionModalProps {
@@ -59,6 +61,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   editingTransaction,
   calculateNewBalance
 }) => {
+  const { t } = useTranslation();
+  const { user } = useAuth();
   const { categories, loading: categoriesLoading, error: categoriesError } = useCategories();
   
   const categoryOptions: CategoryOption[] = useMemo(() => 
@@ -127,7 +131,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.categoryId === null) {
-        console.error("Category is not selected");
+        console.error(t('presentation.components.transactions.TransactionModal.categoryNotSelectedError'));
         return;
     }
     setLoading(true);
@@ -140,7 +144,15 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         ? editingTransaction.balance 
         : calculateNewBalance(amount);
 
+      if (!user) {
+        console.error(t('presentation.components.transactions.TransactionModal.userNotAuthenticatedError'));
+        return;
+      }
+
+      const datetime = new Date(`${formData.date}T${formData.time}`).toISOString();
+
       await onSubmit({
+        datetime,
         date: formData.date,
         time: formData.time,
         recipient: formData.recipient,
@@ -150,12 +162,12 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         balance,
         reference: formData.reference,
         categoryId: formData.categoryId,
-        userId: 1
+        userId: user.id
       });
 
       onClose();
     } catch (error) {
-      console.error('Erreur lors de la soumission:', error);
+      console.error(t('presentation.components.transactions.TransactionModal.submissionError'), error);
     } finally {
       setLoading(false);
     }
@@ -170,13 +182,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       <div className="bg-white rounded-lg w-full max-w-md max-h-screen overflow-y-auto">
         <div className="p-6">
           <h2 className="text-xl font-bold mb-4">
-            {editingTransaction ? 'Modifier la Transaction' : 'Nouvelle Transaction'}
+            {editingTransaction ? t('presentation.components.transactions.TransactionModal.editTitle') : t('presentation.components.transactions.TransactionModal.newTitle')}
           </h2>
           
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Date <span className="text-red-500">*</span></label>
+                <label className="block text-sm font-medium mb-1">{t('presentation.components.transactions.TransactionModal.dateLabel')} <span className="text-red-500">*</span></label>
                 <input
                   type="date"
                   value={formData.date}
@@ -186,7 +198,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Heure <span className="text-red-500">*</span></label>
+                <label className="block text-sm font-medium mb-1">{t('presentation.components.transactions.TransactionModal.timeLabel')} <span className="text-red-500">*</span></label>
                 <input
                   type="time"
                   value={formData.time}
@@ -198,7 +210,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             </div>
             
             <div>
-              <label className="block text-sm font-medium mb-1">Type</label>
+              <label className="block text-sm font-medium mb-1">{t('presentation.components.transactions.TransactionModal.typeLabel')}</label>
               <Select<CategoryOption>
                 options={categoryOptions}
                 value={selectedOption}
@@ -206,12 +218,12 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 styles={categoryStyles}
                 isLoading={categoriesLoading}
                 isDisabled={categoriesLoading || !!categoriesError}
-                placeholder={categoriesLoading ? "Chargement..." : "Sélectionner un type"}
+                placeholder={categoriesLoading ? t('presentation.components.transactions.TransactionModal.loadingType') : t('presentation.components.transactions.TransactionModal.selectType')}
               />
             </div>
             
             <div>
-              <label className="block text-sm font-medium mb-1">Destinataire <span className="text-red-500">*</span></label>
+              <label className="block text-sm font-medium mb-1">{t('presentation.components.transactions.TransactionModal.recipientLabel')} <span className="text-red-500">*</span></label>
               <input
                 type="text"
                 value={formData.recipient}
@@ -222,7 +234,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             </div>
             
             <div>
-              <label className="block text-sm font-medium mb-1">Téléphone/ID</label>
+              <label className="block text-sm font-medium mb-1">{t('presentation.components.transactions.TransactionModal.phoneLabel')}</label>
               <input
                 type="text"
                 value={formData.phone}
@@ -233,7 +245,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Montant (FCFA) <span className="text-red-500">*</span></label>
+                <label className="block text-sm font-medium mb-1">{t('presentation.components.transactions.TransactionModal.amountLabel')} <span className="text-red-500">*</span></label>
                 <input
                   type="number"
                   value={formData.amount}
@@ -243,7 +255,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Frais (FCFA)</label>
+                <label className="block text-sm font-medium mb-1">{t('presentation.components.transactions.TransactionModal.feesLabel')}</label>
                 <input
                   type="number"
                   value={formData.fees}
@@ -254,7 +266,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             </div>
             
             <div>
-              <label className="block text-sm font-medium mb-1">Référence</label>
+              <label className="block text-sm font-medium mb-1">{t('presentation.components.transactions.TransactionModal.referenceLabel')}</label>
               <input
                 type="text"
                 value={formData.reference}
@@ -269,7 +281,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 disabled={loading || categoriesLoading}
                 className="flex-1"
               >
-                {loading ? 'Enregistrement...' : (editingTransaction ? 'Modifier' : 'Ajouter')}
+                {loading ? t('presentation.components.transactions.TransactionModal.savingButton') : (editingTransaction ? t('presentation.components.transactions.TransactionModal.editButton') : t('presentation.components.transactions.TransactionModal.addButton'))}
               </Button>
               <Button
                 type="button"
@@ -277,7 +289,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 variant="secondary"
                 className="flex-1"
               >
-                Annuler
+                {t('presentation.components.transactions.TransactionModal.cancelButton')}
               </Button>
             </div>
           </form>

@@ -6,12 +6,15 @@ import i18n from './domain/utils/I18nConfig.ts';
 import { TransactionProvider } from './presentation/components/common/TransactionContext.tsx';
 import { AuthProvider } from './components/auth/AuthProvider.tsx';
 import { ProtectedRoute } from './components/auth/ProtectedRoute.tsx';
+import RoleBasedRoute from "./presentation/RoleBasedRoute.tsx"; // Ajout de l'import
 
 import "./index.css";
 
-// Import the layouts
+// Import pages and layouts
 import RootLayout from './application/layouts/root-layout.tsx';
 import App from "./App.tsx";
+import { AuthPage } from "./components/auth/AuthPage.tsx"; // Ajout de l'import
+import AdminDashboard from "./presentation/pages/AdminDashboard.tsx"; // Ajout de l'import
 
 type RootComponentProps = object
 
@@ -28,14 +31,26 @@ class RootComponent extends Component<RootComponentProps, RootComponentState> {
         {
           element: <RootLayout />,
           children: [
-            { 
-              path: '/', 
+            {
+              path: '/',
               element: (
                 <ProtectedRoute>
                   <App />
                 </ProtectedRoute>
-              ) 
+              )
             },
+            {
+              path: '/login',
+              element: <AuthPage />
+            },
+            {
+              path: '/admin',
+              element: (
+                <RoleBasedRoute requiredRole={'Super User'}>
+                  <AdminDashboard />
+                </RoleBasedRoute>
+              )
+            }
           ],
         },
       ]),

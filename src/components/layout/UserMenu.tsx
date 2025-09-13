@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../auth/AuthProvider';
-import { LogOut, User, Settings } from 'lucide-react';
+import { LogOut, User, Settings, Shield } from 'lucide-react'; // Ajout de Shield
+import { Link } from 'react-router-dom'; // Ajout de Link
 
 export const UserMenu: React.FC = () => {
   const { user, signOut } = useAuth();
@@ -52,6 +53,20 @@ export const UserMenu: React.FC = () => {
               <p className="text-xs text-gray-500">{user.email}</p>
             </div>
             
+            {user.role === 'Super User' && (
+              <>
+                <Link
+                  to="/admin"
+                  onClick={() => setIsOpen(false)}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md mt-1"
+                >
+                  <Shield className="w-4 h-4" />
+                  Administration
+                </Link>
+                <hr className="my-1" />
+              </>
+            )}
+
             <button
               onClick={() => setIsOpen(false)}
               className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md mt-1"

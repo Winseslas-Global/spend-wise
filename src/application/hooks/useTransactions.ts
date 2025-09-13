@@ -1,14 +1,16 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Transaction, Category, DateRange } from '../../domain/entities/Transaction';
 import { TransactionUseCases } from '../../domain/usecases/TransactionUseCases';
 import { ApiTransactionRepository } from '../../infrastructure/repositories/ApiTransactionRepository';
 import { apiClient } from '../../infrastructure/api/apiClient';
+import { useAuth } from '../../components/auth/AuthProvider';
 import { useDebounce } from './useDebounce';
 
 const transactionRepository = new ApiTransactionRepository();
 const transactionUseCases = new TransactionUseCases();
 
 export const useTransactions = (dateRange: DateRange = { startDate: '', endDate: '', period: 'all' }) => {
+  const { user } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,16 +21,16 @@ export const useTransactions = (dateRange: DateRange = { startDate: '', endDate:
   const [totalCount, setTotalCount] = useState(0);
 
   // Server-side sorting and filtering state
-  const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' }>({ key: 'date', direction: 'desc' });
+  const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' }>({ key: 'datetime', direction: 'desc' });
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
-  
+
 
   useEffect(() => {
-    
 
-    
+
+
 
     const fetch = async () => {
       try {
@@ -41,6 +43,7 @@ export const useTransactions = (dateRange: DateRange = { startDate: '', endDate:
           searchTerm: debouncedSearchTerm,
           startDate: dateRange.startDate,
           endDate: dateRange.endDate,
+          userId: user?.role === 'Super User' ? undefined : user?.id,
         });
         setTransactions(data);
         setTotalCount(total);
@@ -52,9 +55,11 @@ export const useTransactions = (dateRange: DateRange = { startDate: '', endDate:
       }
     };
 
-    fetch();
+    if (user) {
+      fetch();
+    }
 
-    
+
 
   }, [currentPage, itemsPerPage, sortConfig.key, sortConfig.direction, debouncedSearchTerm, dateRange.startDate, dateRange.endDate, dateRange.period]);
 
@@ -63,7 +68,7 @@ export const useTransactions = (dateRange: DateRange = { startDate: '', endDate:
     if (currentPage !== 1) {
       setCurrentPage(1);
     }
-  }, [sortConfig.key, sortConfig.direction, debouncedSearchTerm, dateRange.startDate, dateRange.endDate, dateRange.period]);
+  }, [sortConfig.key, sortConfig.direction, debouncedSearchTerm, dateRange.startDate, dateRange.endDate, dateRange.period, user]);
 
   const refreshTransactions = useCallback(async () => {
     try {
@@ -76,6 +81,7 @@ export const useTransactions = (dateRange: DateRange = { startDate: '', endDate:
         searchTerm: debouncedSearchTerm,
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
+        userId: user?.role === 'Super User' ? undefined : user?.id,
       });
       setTransactions(data);
       setTotalCount(total);
@@ -85,7 +91,7 @@ export const useTransactions = (dateRange: DateRange = { startDate: '', endDate:
     } finally {
       setLoading(false);
     }
-  }, [currentPage, itemsPerPage, sortConfig, debouncedSearchTerm, dateRange]);
+  }, [currentPage, itemsPerPage, sortConfig, debouncedSearchTerm, dateRange, user]);
 
   const createTransaction = async (transactionData: Omit<Transaction, 'id'>) => {
     try {
@@ -116,7 +122,7 @@ export const useTransactions = (dateRange: DateRange = { startDate: '', endDate:
       throw err;
     }
   };
-  
+
   const getChartData = useCallback((allTransactions: Transaction[], allCategories: Category[]) => transactionUseCases.generateChartData(allTransactions, allCategories), []);
   const getTypeData = useCallback((allTransactions: Transaction[], allCategories: Category[]) => transactionUseCases.generateTypeData(allTransactions, allCategories), []);
   const formatCurrency = (amount: number) => transactionUseCases.formatCurrency(amount);
@@ -143,6 +149,6 @@ export const useTransactions = (dateRange: DateRange = { startDate: '', endDate:
     formatCurrency,
     calculateNewBalance,
     refreshTransactions,
-    getStats: useCallback((dateRange?: DateRange) => apiClient.getStats(dateRange), []),
+    getStats: useCallback((dateRange?: DateRange) => apiClient.getStats(dateRange, user?.role === 'Super User' ? undefined : user?.id), [user]),
   };
 };

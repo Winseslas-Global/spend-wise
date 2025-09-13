@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
 import { Button } from '../../presentation/components/common/Button';
 import { Card } from '../../presentation/components/common/Card';
@@ -9,7 +11,9 @@ interface LoginFormProps {
 }
 
 export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignUp }) => {
+  const { t } = useTranslation();
   const { signIn, signInWithGoogle } = useAuth();
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -24,9 +28,14 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignUp }) => {
     setError('');
 
     try {
-      await signIn(formData.email, formData.password);
+      const user = await signIn(formData.email, formData.password);
+      if (user.role === 'Super User') {
+        navigate('/admin');
+      } else {
+        navigate('/');
+      }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Erreur de connexion');
+      setError(err instanceof Error ? err.message : t('presentation.components.auth.LoginForm.genericError'));
     } finally {
       setLoading(false);
     }
@@ -36,7 +45,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignUp }) => {
     try {
       await signInWithGoogle();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Erreur de connexion avec Google');
+      setError(err instanceof Error ? err.message : t('presentation.components.auth.LoginForm.googleError'));
     }
   };
 
@@ -45,7 +54,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignUp }) => {
       <Card className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">SpendWise</h1>
-          <p className="text-gray-600">Connectez-vous à votre compte</p>
+          <p className="text-gray-600">{t('presentation.components.auth.LoginForm.title')}</p>
         </div>
 
         {error && (
@@ -57,7 +66,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignUp }) => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email
+              {t('presentation.components.auth.LoginForm.emailLabel')}
             </label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -66,7 +75,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignUp }) => {
                 value={formData.email}
                 onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="votre@email.com"
+                placeholder={t('presentation.components.auth.LoginForm.emailPlaceholder')}
                 required
               />
             </div>
@@ -74,7 +83,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignUp }) => {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Mot de passe
+              {t('presentation.components.auth.LoginForm.passwordLabel')}
             </label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -101,7 +110,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignUp }) => {
             disabled={loading}
             className="w-full"
           >
-            {loading ? 'Connexion...' : 'Se connecter'}
+            {loading ? t('presentation.components.auth.LoginForm.loadingButton') : t('presentation.components.auth.LoginForm.button')}
           </Button>
         </form>
 
@@ -111,7 +120,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignUp }) => {
               <div className="w-full border-t border-gray-300" />
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">Ou continuer avec</span>
+              <span className="px-2 bg-white text-gray-500">{t('presentation.components.auth.LoginForm.continueWith')}</span>
             </div>
           </div>
 
@@ -121,18 +130,18 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignUp }) => {
             className="w-full mt-4"
             icon={Chrome}
           >
-            Google
+            {t('presentation.components.auth.LoginForm.googleButton')}
           </Button>
         </div>
 
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-600">
-            Pas encore de compte ?{' '}
+            {t('presentation.components.auth.LoginForm.noAccount')}{' '}
             <button
               onClick={onSwitchToSignUp}
               className="text-blue-600 hover:text-blue-800 font-medium"
             >
-              S'inscrire
+              {t('presentation.components.auth.LoginForm.signUpLink')}
             </button>
           </p>
         </div>

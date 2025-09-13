@@ -3,8 +3,8 @@ import { TransactionRepository } from '../../domain/repositories/TransactionRepo
 import { apiClient } from '../api/apiClient';
 
 export class ApiTransactionRepository implements TransactionRepository {
-  async getAll(): Promise<Transaction[]> {
-    return apiClient.getAllTransactions();
+  async getAll(userId?: number): Promise<Transaction[]> {
+    return apiClient.getAllTransactions(undefined, userId);
   }
 
   async getById(id: string): Promise<Transaction | null> {

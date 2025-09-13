@@ -17,7 +17,7 @@ const API_BASE_URL = '/api';
 
 export const apiClient = {
   // Transactions
-  getPaginatedTransactions: async ({ page, limit, sort, order, searchTerm, startDate, endDate }: { page: number; limit: number; sort: string; order: string; searchTerm: string, startDate?: string, endDate?: string }): Promise<{ data: Transaction[], total: number }> => {
+  getPaginatedTransactions: async ({ page, limit, sort, order, searchTerm, startDate, endDate, userId }: { page: number; limit: number; sort: string; order: string; searchTerm: string, startDate?: string, endDate?: string, userId?: number }): Promise<{ data: Transaction[], total: number }> => {
     let url = `${API_BASE_URL}/transactions?_page=${page}&_limit=${limit}`;
     if (sort && order) {
       url += `&_sort=${sort}&_order=${order}`;
@@ -31,18 +31,28 @@ export const apiClient = {
     if (endDate) {
       url += `&date_lte=${endDate}`;
     }
+    if (userId) {
+      url += `&userId=${userId}`;
+    }
     const response = await fetch(url);
     const data = await response.json();
     const total = parseInt(response.headers.get('X-Total-Count') || '0', 10);
     return { data, total };
   },
 
-  getAllTransactions: async (dateRange?: { startDate?: string, endDate?: string }): Promise<Transaction[]> => {
+  getAllTransactions: async (dateRange?: { startDate?: string, endDate?: string }, userId?: number): Promise<Transaction[]> => {
     let url = `${API_BASE_URL}/transactions`;
-    if (dateRange && dateRange.startDate && dateRange.endDate) {
-      const params = new URLSearchParams();
+    const params = new URLSearchParams();
+    if (dateRange && dateRange.startDate) {
       params.append('date_gte', dateRange.startDate);
+    }
+    if (dateRange && dateRange.endDate) {
       params.append('date_lte', dateRange.endDate);
+    }
+    if (userId) {
+      params.append('userId', userId.toString());
+    }
+    if (params.toString()) {
       url += `?${params.toString()}`;
     }
     const response = await fetch(url);
@@ -118,9 +128,9 @@ export const apiClient = {
   },
 
   // Statistiques
-  getStats: async (dateRange?: DateRange) => {
+  getStats: async (dateRange?: DateRange, userId?: number) => {
     const [transactions, categories] = await Promise.all([
-      apiClient.getAllTransactions(dateRange),
+      apiClient.getAllTransactions(dateRange, userId),
       apiClient.getCategories(),
     ]);
     

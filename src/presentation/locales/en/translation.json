@@ -1,42 +1,144 @@
 {
   "appTitle": "Speed Wise",
-  "delete_confirmation": "Are you sure you want to delete this transaction?",
-  "search": "Search...",
-  "entries_per_page": "entries per page",
-  "export_as": "Export as",
-  "export_csv": "Export CSV",
-  "export_json": "Export JSON",
-  "export_txt": "Export TXT",
-  "date_time": "Date & Time",
-  "type": "Type",
-  "recipient": "Recipient",
-  "amount": "Amount",
-  "fees": "Fees",
-  "balance": "Balance",
-  "actions": "Actions",
-  "edit": "Edit",
-  "delete": "Delete",
-  "showing_entries": "Showing {{start}}-{{end}} of {{total}}",
-  "transactions_count": "Transactions ({{count}})",
-  "cancel": "Cancel",
-  "confirm": "Confirm",
-  "delete_transaction": "Delete Transaction",
-  "components": {
-    "footer": {
-      "languageLabel": "Language"
+  "presentation": {
+    "components": {
+      "common": {
+        "LanguageSelector": {
+          "label": "Language",
+          "en": "English",
+          "fr": "French"
+        }
+      },
+      "auth": {
+        "LoginForm": {
+          "title": "Sign in to your account",
+          "emailLabel": "Email",
+          "emailPlaceholder": "your@email.com",
+          "passwordLabel": "Password",
+          "loadingButton": "Signing in...",
+          "button": "Sign in",
+          "continueWith": "Or continue with",
+          "googleButton": "Google",
+          "noAccount": "Don't have an account yet?",
+          "signUpLink": "Sign up",
+          "genericError": "Sign-in error",
+          "googleError": "Google sign-in error"
+        },
+        "SignUpForm": {
+          "title": "Create your account",
+          "nameLabel": "Full name",
+          "namePlaceholder": "Your name",
+          "emailLabel": "Email",
+          "emailPlaceholder": "your@email.com",
+          "passwordLabel": "Password",
+          "confirmPasswordLabel": "Confirm password",
+          "loadingButton": "Signing up...",
+          "button": "Sign up",
+          "continueWith": "Or continue with",
+          "googleButton": "Google",
+          "hasAccount": "Already have an account?",
+          "signInLink": "Sign in",
+          "passwordMismatchError": "Passwords do not match",
+          "passwordLengthError": "Password must be at least 6 characters long",
+          "genericError": "Sign-up error",
+          "googleError": "Google sign-in error"
+        }
+      },
+      "dashboard": {
+        "StatsGrid": {
+          "income": "Income",
+          "expenses": "Expenses",
+          "difference": "Difference",
+          "balance": "Balance",
+          "totalFees": "Total Fees"
+        }
+      },
+      "filters": {
+        "DateFilter": {
+          "title": "Filter by period",
+          "allTime": "All time",
+          "last7Days": "Last 7 days",
+          "last30Days": "Last 30 days",
+          "customPeriod": "Custom period",
+          "startDate": "Start date",
+          "endDate": "End date",
+          "applyButton": "Apply filter",
+          "resetButton": "Reset",
+          "results": "{{count}} transaction(s) found"
+        }
+      },
+      "layout": {
+        "Header": {
+          "list": "List",
+          "charts": "Charts",
+          "newTransaction": "New Transaction"
+        }
+      },
+      "categories": {
+        "previous": "Previous",
+        "next": "Next"
+      },
+      "transactions": {
+        "TransactionTable": {
+          "transactions_count": "Transactions ({{count}})",
+          "showing_entries": "Showing {{start}}-{{end}} of {{total}}",
+          "search": "Search...",
+          "entries_per_page": "entries per page",
+          "export_as": "Export as",
+          "export_csv": "Export CSV",
+          "export_json": "Export JSON",
+          "export_txt": "Export TXT",
+          "date_time": "Date & Time",
+          "type": "Type",
+          "recipient": "Recipient",
+          "amount": "Amount",
+          "fees": "Fees",
+          "balance": "Balance",
+          "actions": "Actions",
+          "edit": "Edit",
+          "delete": "Delete"
+        },
+        "ConfirmationModal": {
+          "delete_transaction": "Delete Transaction",
+          "delete_confirmation": "Are you sure you want to delete this transaction?",
+          "cancel": "Cancel",
+          "confirm": "Confirm"
+        },
+        "TransactionModal": {
+          "editTitle": "Edit Transaction",
+          "newTitle": "New Transaction",
+          "dateLabel": "Date",
+          "timeLabel": "Time",
+          "typeLabel": "Type",
+          "loadingType": "Loading...",
+          "selectType": "Select a type",
+          "recipientLabel": "Recipient",
+          "phoneLabel": "Phone/ID",
+          "amountLabel": "Amount (FCFA)",
+          "feesLabel": "Fees (FCFA)",
+          "referenceLabel": "Reference",
+          "savingButton": "Saving...",
+          "editButton": "Edit",
+          "addButton": "Add",
+          "cancelButton": "Cancel",
+          "categoryNotSelectedError": "Category is not selected",
+          "userNotAuthenticatedError": "User is not authenticated",
+          "submissionError": "Submission error:"
+        }
+      }
     },
-    "categories": {
-      "previous": "Previous",
-      "next": "Next"
-    }
-  },
-  "pages": {
-    "profilePage": {
-      "pagination": {
-        "showing": "Showing",
-        "to": "to",
-        "of": "of",
-        "results": "results"
+    "pages": {
+      "profilePage": {
+        "pagination": {
+          "showing": "Showing",
+          "to": "to",
+          "of": "of",
+          "results": "results"
+        }
+      },
+      "Dashboard": {
+        "reloadPage": "Reload page",
+        "loadingError": "Error loading transactions"
       }
     }
   }

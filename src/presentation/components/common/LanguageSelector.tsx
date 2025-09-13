@@ -132,6 +132,11 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({
     const [isOpen, setIsOpen] = useState(false);
     const selectorRef = useRef<HTMLDivElement>(null);
 
+    const languages: Language[] = [
+        { code: 'en', label: t('presentation.components.common.LanguageSelector.en'), flag: GB },
+        { code: 'fr', label: t('presentation.components.common.LanguageSelector.fr'), flag: FR },
+    ];
+
     // Mettre à jour la langue courante quand elle change dans i18n
     useEffect(() => {
         const handleLanguageChanged = (lng: string) => {
@@ -176,7 +181,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({
     return (
         <div ref={selectorRef} className={formClassName} style={selectorContainerStyle}>
             <label htmlFor="language-select" className={labelClassName} style={labelStyle}>
-                {t('components.footer.languageLabel', 'Language')} : 
+                {t('presentation.components.common.LanguageSelector.label')} : 
             </label>
             <div className={selectClassName} style={selectContainerStyle}>
                 <div 

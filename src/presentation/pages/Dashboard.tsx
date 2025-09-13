@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Transaction, TransactionStats, Category } from '../../domain/entities/Transaction';
 
 interface FullStats extends TransactionStats {
@@ -23,6 +24,7 @@ import { useTransactions } from '../../application/hooks/useTransactions';
 
 
 export const Dashboard: React.FC = () => {
+  const { t } = useTranslation();
   const { categories } = useCategories();
 
   const { isOpen: isModalOpen, openModal, closeModal } = useModal();
@@ -115,12 +117,12 @@ export const Dashboard: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <Card className="text-center">
-          <p className="text-red-600 font-medium mb-4">{error}</p>
+          <p className="text-red-600 font-medium mb-4">{t('pages.Dashboard.loadingError')}</p>
           <button 
             onClick={() => window.location.reload()}
             className="text-blue-600 hover:text-blue-800"
           >
-            Recharger la page
+            {t('pages.Dashboard.reloadPage')}
           </button>
         </Card>
       </div>

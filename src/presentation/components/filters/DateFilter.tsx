@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Filter } from 'lucide-react';
 import { DateRange } from '../../../domain/entities/Transaction';
 import { Card } from '../common/Card';
@@ -22,19 +23,21 @@ export const DateFilter: React.FC<DateFilterProps> = ({
   onResetFilter,
   filteredCount
 }) => {
+  const { t } = useTranslation();
+
   return (
     <Card className="bg-gray-50">
       <div className="flex items-center gap-2 mb-3">
         <Filter className="w-4 h-4 text-gray-600" />
-        <span className="text-sm font-medium text-gray-700">Filtrer par période</span>
+        <span className="text-sm font-medium text-gray-700">{t('presentation.components.filters.DateFilter.title')}</span>
       </div>
       
       <div className="flex flex-wrap gap-2 mb-3">
         {[
-          { key: 'all', label: 'Toutes' },
-          { key: 'week', label: '7 derniers jours' },
-          { key: 'month', label: '30 derniers jours' },
-          { key: 'custom', label: 'Période personnalisée' }
+          { key: 'all', label: t('presentation.components.filters.DateFilter.allTime') },
+          { key: 'week', label: t('presentation.components.filters.DateFilter.last7Days') },
+          { key: 'month', label: t('presentation.components.filters.DateFilter.last30Days') },
+          { key: 'custom', label: t('presentation.components.filters.DateFilter.customPeriod') }
         ].map(({ key, label }) => (
           <button
             key={key}
@@ -53,7 +56,7 @@ export const DateFilter: React.FC<DateFilterProps> = ({
       {tempDateRange.period === 'custom' && (
         <div className="flex gap-3 items-center mb-3">
           <div>
-            <label className="block text-xs text-gray-600 mb-1">Date début</label>
+            <label className="block text-xs text-gray-600 mb-1">{t('presentation.components.filters.DateFilter.startDate')}</label>
             <input
               type="date"
               value={tempDateRange.startDate}
@@ -65,7 +68,7 @@ export const DateFilter: React.FC<DateFilterProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs text-gray-600 mb-1">Date fin</label>
+            <label className="block text-xs text-gray-600 mb-1">{t('presentation.components.filters.DateFilter.endDate')}</label>
             <input
               type="date"
               value={tempDateRange.endDate}
@@ -81,15 +84,15 @@ export const DateFilter: React.FC<DateFilterProps> = ({
 
       <div className="flex gap-2 mb-3">
         <Button onClick={onApplyFilter} icon={Filter} size="sm">
-          Appliquer le filtre
+          {t('presentation.components.filters.DateFilter.applyButton')}
         </Button>
         <Button onClick={onResetFilter} variant="secondary" size="sm">
-          Réinitialiser
+          {t('presentation.components.filters.DateFilter.resetButton')}
         </Button>
       </div>
       
       <div className="text-xs text-gray-500">
-        {filteredCount} transaction(s) trouvée(s)
+        {t('presentation.components.filters.DateFilter.results', { count: filteredCount })}
       </div>
     </Card>
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, Eye, BarChart3 } from 'lucide-react';
 import { ViewMode } from '../../../application/hooks/useViewMode';
 import { Button } from '../common/Button';
@@ -17,6 +18,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSwitchToList,
   onSwitchToCharts
 }) => {
+  const { t } = useTranslation();
+
   return (
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
       <div className="flex items-center gap-4">
@@ -31,7 +34,7 @@ export const Header: React.FC<HeaderProps> = ({
             icon={Eye}
             size="sm"
           >
-            Liste
+            {t('presentation.components.layout.Header.list')}
           </Button>
           <Button
             onClick={onSwitchToCharts}
@@ -39,7 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
             icon={BarChart3}
             size="sm"
           >
-            Graphiques
+            {t('presentation.components.layout.Header.charts')}
           </Button>
         </div>
         
@@ -47,7 +50,7 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={onNewTransaction}
           icon={Plus}
         >
-          Nouvelle Transaction
+          {t('presentation.components.layout.Header.newTransaction')}
         </Button>
         
         <UserMenu />

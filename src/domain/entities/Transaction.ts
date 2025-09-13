@@ -1,5 +1,6 @@
 export interface Transaction {
   id: string;
+  datetime: string;
   date: string;
   time: string;
   recipient: string;
