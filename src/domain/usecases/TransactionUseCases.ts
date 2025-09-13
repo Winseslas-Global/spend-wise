@@ -1,4 +1,4 @@
-import { Transaction, TransactionStats, DateRange, ChartData, TypeData } from '../entities/Transaction';
+import { Transaction, DateRange, ChartData, TypeData, Category } from '../entities/Transaction';
 
 export class TransactionUseCases {
   filterTransactionsByDateRange(
@@ -32,28 +32,6 @@ export class TransactionUseCases {
     });
   }
 
-  calculateStats(transactions: Transaction[]): TransactionStats {
-    const totalIncome = transactions
-      .filter(t => t.amount > 0)
-      .reduce((sum, t) => sum + t.amount, 0);
-    
-    const totalExpenses = Math.abs(
-      transactions
-        .filter(t => t.amount < 0)
-        .reduce((sum, t) => sum + t.amount, 0)
-    );
-    
-    const currentBalance = transactions.length > 0 ? transactions[0].balance : 0;
-    const totalFees = transactions.reduce((sum, t) => sum + t.fees, 0);
-
-    return {
-      totalIncome,
-      totalExpenses,
-      currentBalance,
-      totalFees
-    };
-  }
-
   generateChartData(transactions: Transaction[]): ChartData[] {
     const dailyData = transactions.reduce((acc, transaction) => {
       const date = transaction.date;
@@ -73,24 +51,34 @@ export class TransactionUseCases {
     );
   }
 
-  generateTypeData(transactions: Transaction[]): TypeData[] {
+  generateTypeData(transactions: Transaction[], categories: Category[]): TypeData[] {
+    const categoryMap = new Map(categories.map(c => [c.id, c]));
+    
     const typeData = transactions.reduce((acc, transaction) => {
-      const type = transaction.type;
-      if (!acc[type]) {
-        acc[type] = { name: type, value: 0, count: 0 };
+      const category = categoryMap.get(transaction.categoryId);
+      const name = category ? category.name : 'Uncategorized';
+
+      if (!acc[name]) {
+        acc[name] = { name: name, value: 0, count: 0 };
       }
-      acc[type].value += Math.abs(transaction.amount);
-      acc[type].count += 1;
+      // Only sum expenses for the type chart
+      if (transaction.amount < 0) {
+        acc[name].value += Math.abs(transaction.amount);
+      }
+      acc[name].count += 1;
       return acc;
     }, {} as Record<string, TypeData>);
 
-    return Object.values(typeData);
+    return Object.values(typeData).filter(d => d.value > 0); // Only return types with expenses
   }
 
   calculateNewBalance(
     transactions: Transaction[], 
     newAmount: number
   ): number {
+    if (!transactions) {
+      return newAmount;
+    }
     return transactions.length > 0 
       ? transactions[0].balance + newAmount 
       : newAmount;

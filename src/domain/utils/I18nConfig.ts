@@ -3,8 +3,10 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import Backend from 'i18next-http-backend';
 import postProcessor from 'i18next-sprintf-postprocessor';
-import enTranslation from "./i18n/locales/en/translation.json";
-import frTranslation from "./i18n/locales/fr/translation.json";
+
+// Import des traductions directement
+import enTranslation from "../../presentation/locales/en/translation.json";
+import frTranslation from "../../presentation/locales/fr/translation.json";
 
 const resources = {
   en: { translation: enTranslation },

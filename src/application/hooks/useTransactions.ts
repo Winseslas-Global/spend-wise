@@ -1,33 +1,96 @@
-import { useState, useEffect } from 'react';
-import { Transaction, DateRange } from '../../domain/entities/Transaction';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Transaction, Category, DateRange } from '../../domain/entities/Transaction';
 import { TransactionUseCases } from '../../domain/usecases/TransactionUseCases';
 import { ApiTransactionRepository } from '../../infrastructure/repositories/ApiTransactionRepository';
+import { apiClient } from '../../infrastructure/api/apiClient';
+import { useDebounce } from './useDebounce';
 
 const transactionRepository = new ApiTransactionRepository();
 const transactionUseCases = new TransactionUseCases();
 
-export const useTransactions = () => {
+export const useTransactions = (dateRange: DateRange = { startDate: '', endDate: '', period: 'all' }) => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadTransactions = async () => {
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [totalCount, setTotalCount] = useState(0);
+
+  // Server-side sorting and filtering state
+  const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' }>({ key: 'date', direction: 'desc' });
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
+
+  
+
+  useEffect(() => {
+    
+
+    
+
+    const fetch = async () => {
+      try {
+        setLoading(true);
+        const { data, total } = await apiClient.getPaginatedTransactions({
+          page: currentPage,
+          limit: itemsPerPage,
+          sort: sortConfig.key,
+          order: sortConfig.direction,
+          searchTerm: debouncedSearchTerm,
+          startDate: dateRange.startDate,
+          endDate: dateRange.endDate,
+        });
+        setTransactions(data);
+        setTotalCount(total);
+      } catch (err: unknown) {
+        console.error("Failed to fetch transactions:", err);
+        setError(err instanceof Error ? err.message : 'Erreur lors du chargement des transactions');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetch();
+
+    
+
+  }, [currentPage, itemsPerPage, sortConfig.key, sortConfig.direction, debouncedSearchTerm, dateRange.startDate, dateRange.endDate, dateRange.period]);
+
+  useEffect(() => {
+    // Only reset page if filters actually changed and current page is not already 1
+    if (currentPage !== 1) {
+      setCurrentPage(1);
+    }
+  }, [sortConfig.key, sortConfig.direction, debouncedSearchTerm, dateRange.startDate, dateRange.endDate, dateRange.period]);
+
+  const refreshTransactions = useCallback(async () => {
     try {
       setLoading(true);
-      const data = await transactionRepository.getAll();
+      const { data, total } = await apiClient.getPaginatedTransactions({
+        page: currentPage,
+        limit: itemsPerPage,
+        sort: sortConfig.key,
+        order: sortConfig.direction,
+        searchTerm: debouncedSearchTerm,
+        startDate: dateRange.startDate,
+        endDate: dateRange.endDate,
+      });
       setTransactions(data);
-    } catch (err) {
-      setError('Erreur lors du chargement des transactions');
+      setTotalCount(total);
+    } catch (err: unknown) {
+      console.error("Failed to fetch transactions:", err);
+      setError(err instanceof Error ? err.message : 'Erreur lors du chargement des transactions');
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, itemsPerPage, sortConfig, debouncedSearchTerm, dateRange]);
 
   const createTransaction = async (transactionData: Omit<Transaction, 'id'>) => {
     try {
-      const newTransaction = await transactionRepository.create(transactionData);
-      setTransactions(prev => [newTransaction, ...prev]);
-      return newTransaction;
+      await transactionRepository.create(transactionData);
+      refreshTransactions();
     } catch (err) {
       setError('Erreur lors de la création de la transaction');
       throw err;
@@ -36,11 +99,8 @@ export const useTransactions = () => {
 
   const updateTransaction = async (id: string, transactionData: Partial<Transaction>) => {
     try {
-      const updatedTransaction = await transactionRepository.update(id, transactionData);
-      setTransactions(prev => 
-        prev.map(t => t.id === id ? updatedTransaction : t)
-      );
-      return updatedTransaction;
+      await transactionRepository.update(id, transactionData);
+      refreshTransactions();
     } catch (err) {
       setError('Erreur lors de la mise à jour de la transaction');
       throw err;
@@ -50,54 +110,39 @@ export const useTransactions = () => {
   const deleteTransaction = async (id: string) => {
     try {
       await transactionRepository.delete(id);
-      setTransactions(prev => prev.filter(t => t.id !== id));
+      refreshTransactions();
     } catch (err) {
       setError('Erreur lors de la suppression de la transaction');
       throw err;
     }
   };
-
-  const getFilteredTransactions = (dateRange: DateRange) => {
-    return transactionUseCases.filterTransactionsByDateRange(transactions, dateRange);
-  };
-
-  const getStats = (filteredTransactions: Transaction[]) => {
-    return transactionUseCases.calculateStats(filteredTransactions);
-  };
-
-  const getChartData = (filteredTransactions: Transaction[]) => {
-    return transactionUseCases.generateChartData(filteredTransactions);
-  };
-
-  const getTypeData = (filteredTransactions: Transaction[]) => {
-    return transactionUseCases.generateTypeData(filteredTransactions);
-  };
-
-  const formatCurrency = (amount: number) => {
-    return transactionUseCases.formatCurrency(amount);
-  };
-
-  const calculateNewBalance = (amount: number) => {
-    return transactionUseCases.calculateNewBalance(transactions, amount);
-  };
-
-  useEffect(() => {
-    loadTransactions();
-  }, []);
+  
+  const getChartData = useCallback((allTransactions: Transaction[], allCategories: Category[]) => transactionUseCases.generateChartData(allTransactions, allCategories), []);
+  const getTypeData = useCallback((allTransactions: Transaction[], allCategories: Category[]) => transactionUseCases.generateTypeData(allTransactions, allCategories), []);
+  const formatCurrency = (amount: number) => transactionUseCases.formatCurrency(amount);
+  const calculateNewBalance = (amount: number) => transactionUseCases.calculateNewBalance(transactions, amount);
 
   return {
     transactions,
     loading,
     error,
+    currentPage,
+    setCurrentPage,
+    itemsPerPage,
+    setItemsPerPage,
+    totalCount,
+    sortConfig,
+    setSortConfig,
+    searchTerm,
+    setSearchTerm,
     createTransaction,
     updateTransaction,
     deleteTransaction,
-    getFilteredTransactions,
-    getStats,
     getChartData,
     getTypeData,
     formatCurrency,
     calculateNewBalance,
-    refreshTransactions: loadTransactions
+    refreshTransactions,
+    getStats: useCallback((dateRange?: DateRange) => apiClient.getStats(dateRange), []),
   };
 };

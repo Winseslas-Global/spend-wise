@@ -2,23 +2,31 @@ export interface Transaction {
   id: string;
   date: string;
   time: string;
-  type: TransactionType;
   recipient: string;
   phone: string;
   amount: number;
   fees: number;
   balance: number;
   reference: string;
-  categoryId?: number;
+  categoryId: number;
+  userId: number;
 }
 
-export type TransactionType = 
-  | 'Débit' 
-  | 'Crédit' 
-  | 'Encaisser' 
-  | 'Retrait' 
-  | 'Forfait' 
-  | 'Utilisateur MoMo';
+export interface Category {
+  id: number;
+  name: string;
+  type: 'income' | 'expense';
+  color: string;
+}
+
+export interface TransactionStats {
+  totalIncome: number;
+  totalExpenses: number;
+  currentBalance: number;
+  totalFees: number;
+  expensesByCategory: Category[];
+  transactionCount: number;
+}
 
 export interface TransactionStats {
   totalIncome: number;

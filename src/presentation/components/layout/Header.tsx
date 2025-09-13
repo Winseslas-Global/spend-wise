@@ -2,6 +2,7 @@ import React from 'react';
 import { Plus, Eye, BarChart3 } from 'lucide-react';
 import { ViewMode } from '../../../application/hooks/useViewMode';
 import { Button } from '../common/Button';
+import { UserMenu } from '../../../components/layout/UserMenu';
 
 interface HeaderProps {
   onNewTransaction: () => void;
@@ -18,9 +19,11 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   return (
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-      <h1 className="text-3xl font-bold text-gray-800">SpendWise</h1>
+      <div className="flex items-center gap-4">
+        <h1 className="text-3xl font-bold text-gray-800">SpendWise</h1>
+      </div>
       
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-3 items-center">
         <div className="flex gap-2">
           <Button
             onClick={onSwitchToList}
@@ -46,6 +49,8 @@ export const Header: React.FC<HeaderProps> = ({
         >
           Nouvelle Transaction
         </Button>
+        
+        <UserMenu />
       </div>
     </div>
   );

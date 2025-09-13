@@ -24,7 +24,40 @@ export const useDateFilter = () => {
   };
 
   const applyFilter = () => {
-    setDateRange({ ...tempDateRange });
+    let finalDateRange = { ...tempDateRange };
+
+    if (tempDateRange.period !== 'custom' && tempDateRange.period !== 'all') {
+      const endDate = new Date();
+      const startDate = new Date();
+
+      switch (tempDateRange.period) {
+        case 'today':
+          break;
+        case 'yesterday':
+          startDate.setDate(startDate.getDate() - 1);
+          endDate.setDate(endDate.getDate() - 1);
+          break;
+        case 'week': // Corresponds to '7 derniers jours'
+          startDate.setDate(startDate.getDate() - 6);
+          break;
+        case 'month': // Corresponds to '30 derniers jours'
+          startDate.setDate(startDate.getDate() - 29);
+          break;
+        case 'last90days':
+          startDate.setDate(startDate.getDate() - 89);
+          break;
+        default:
+          break;
+      }
+
+      finalDateRange = {
+        ...finalDateRange,
+        startDate: startDate.toISOString().split('T')[0],
+        endDate: endDate.toISOString().split('T')[0],
+      };
+    }
+
+    setDateRange(finalDateRange);
   };
 
   const resetFilter = () => {

@@ -4,13 +4,14 @@ import { apiClient } from '../api/apiClient';
 
 export class ApiTransactionRepository implements TransactionRepository {
   async getAll(): Promise<Transaction[]> {
-    return apiClient.getTransactions();
+    return apiClient.getAllTransactions();
   }
 
   async getById(id: string): Promise<Transaction | null> {
     try {
       return await apiClient.getTransaction(id);
-    } catch (error) {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (_error) {
       // Assuming a 404 or other error means not found
       return null;
     }

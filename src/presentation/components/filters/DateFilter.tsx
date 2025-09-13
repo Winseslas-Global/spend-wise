@@ -12,18 +12,15 @@ interface DateFilterProps {
   onApplyFilter: () => void;
   onResetFilter: () => void;
   filteredCount: number;
-  totalCount: number;
 }
 
 export const DateFilter: React.FC<DateFilterProps> = ({
-  dateRange,
   tempDateRange,
   onTempDateRangeChange,
   onPeriodChange,
   onApplyFilter,
   onResetFilter,
-  filteredCount,
-  totalCount
+  filteredCount
 }) => {
   return (
     <Card className="bg-gray-50">
@@ -92,7 +89,7 @@ export const DateFilter: React.FC<DateFilterProps> = ({
       </div>
       
       <div className="text-xs text-gray-500">
-        Affichage de {filteredCount} transaction(s) sur {totalCount} au total
+        {filteredCount} transaction(s) trouvée(s)
       </div>
     </Card>
   );

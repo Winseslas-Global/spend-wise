@@ -1,6 +1,11 @@
-import React, { useState } from 'react';
-import { Transaction } from '../../domain/entities/Transaction';
-import { useTransactionContext } from '../components/common/TransactionContext';
+import React, { useState, useEffect } from 'react';
+import { Transaction, TransactionStats, Category } from '../../domain/entities/Transaction';
+
+interface FullStats extends TransactionStats {
+  transactions: Transaction[];
+  categories: Category[];
+}
+
 import { useModal } from '../../application/hooks/useModal';
 import { useViewMode } from '../../application/hooks/useViewMode';
 import { useDateFilter } from '../../application/hooks/useDateFilter';
@@ -10,23 +15,15 @@ import { DateFilter } from '../components/filters/DateFilter';
 import { TransactionTable } from '../components/transactions/TransactionTable';
 import { TransactionModal } from '../components/transactions/TransactionModal';
 import { TransactionCharts } from '../components/charts/TransactionCharts';
+import { useCategories } from '../../application/hooks/useCategories';
 import { Card } from '../components/common/Card';
+import { useTransactions } from '../../application/hooks/useTransactions';
+
+// Temporary comment to force re-evaluation
+
 
 export const Dashboard: React.FC = () => {
-  const {
-    transactions,
-    loading,
-    error,
-    createTransaction,
-    updateTransaction,
-    deleteTransaction,
-    getFilteredTransactions,
-    getStats,
-    getChartData,
-    getTypeData,
-    formatCurrency,
-    calculateNewBalance
-  } = useTransactionContext();
+  const { categories } = useCategories();
 
   const { isOpen: isModalOpen, openModal, closeModal } = useModal();
   const { viewMode, switchToList, switchToCharts } = useViewMode();
@@ -39,12 +36,48 @@ export const Dashboard: React.FC = () => {
     resetFilter
   } = useDateFilter();
 
-  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+  const {
+    transactions,
+    loading,
+    error,
+    createTransaction,
+    updateTransaction,
+    deleteTransaction,
+    getStats,
+    getChartData,
+    getTypeData,
+    formatCurrency,
+    calculateNewBalance,
+    currentPage,
+    setCurrentPage,
+    itemsPerPage,
+    setItemsPerPage,
+    totalCount,
+    sortConfig,
+    setSortConfig,
+    searchTerm,
+    setSearchTerm
+  } = useTransactions(dateRange);
 
-  const filteredTransactions = getFilteredTransactions(dateRange);
-  const stats = getStats(filteredTransactions);
-  const chartData = getChartData(filteredTransactions);
-  const typeData = getTypeData(filteredTransactions);
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+  const [stats, setStats] = useState<FullStats | null>(null); // State for stats
+  const [allTransactions, setAllTransactions] = useState<Transaction[]>([]);
+  const [allCategories, setAllCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    const fetchStatsData = async () => {
+      if (getStats) {
+        const fetchedStats = await getStats(dateRange);
+        setStats(fetchedStats);
+        setAllTransactions(fetchedStats.transactions);
+        setAllCategories(fetchedStats.categories);
+      }
+    };
+    fetchStatsData();
+  }, [getStats, dateRange]);
+
+  const chartData = getChartData(allTransactions, allCategories);
+  const typeData = getTypeData(allTransactions, allCategories);
 
   const handleNewTransaction = () => {
     setEditingTransaction(null);
@@ -105,7 +138,7 @@ export const Dashboard: React.FC = () => {
             onSwitchToCharts={switchToCharts}
           />
 
-          <StatsGrid stats={stats} formatCurrency={formatCurrency} />
+          <StatsGrid stats={stats as TransactionStats} formatCurrency={formatCurrency} />
 
           <DateFilter
             dateRange={dateRange}
@@ -114,17 +147,26 @@ export const Dashboard: React.FC = () => {
             onPeriodChange={handlePeriodChange}
             onApplyFilter={applyFilter}
             onResetFilter={resetFilter}
-            filteredCount={filteredTransactions.length}
-            totalCount={transactions.length}
+            filteredCount={totalCount}
           />
         </Card>
 
         {viewMode === 'list' ? (
           <TransactionTable
-            transactions={filteredTransactions}
+            transactions={transactions}
+            categories={categories}
             onEdit={handleEditTransaction}
             onDelete={deleteTransaction}
             formatCurrency={formatCurrency}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            itemsPerPage={itemsPerPage}
+            setItemsPerPage={setItemsPerPage}
+            totalCount={totalCount}
+            sortConfig={sortConfig}
+            setSortConfig={setSortConfig}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
           />
         ) : (
           <TransactionCharts

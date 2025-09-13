@@ -20,5 +20,24 @@
   "transactions_count": "Transactions ({{count}})",
   "cancel": "Cancel",
   "confirm": "Confirm",
-  "delete_transaction": "Delete Transaction"
+  "delete_transaction": "Delete Transaction",
+  "components": {
+    "footer": {
+      "languageLabel": "Language"
+    },
+    "categories": {
+      "previous": "Previous",
+      "next": "Next"
+    }
+  },
+  "pages": {
+    "profilePage": {
+      "pagination": {
+        "showing": "Showing",
+        "to": "to",
+        "of": "of",
+        "results": "results"
+      }
+    }
+  }
 }
