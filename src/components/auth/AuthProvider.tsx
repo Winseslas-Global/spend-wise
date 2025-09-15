@@ -1,40 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-
-// Définir les rôles possibles
-export type UserRole = 'User' | 'Super User';
-
-// Interface pour l'objet Role de la DB
-interface Role {
-  id: number;
-  name: UserRole;
-}
-
-// Interface pour l'objet User de la DB
-interface DbUser {
-  id: number;
-  email: string;
-  name?: string;
-  password?: string; // Le mot de passe ne doit pas toujours être exposé
-  roleId: number;
-}
-
-// Interface pour l'objet User utilisé dans l'application
-interface AppUser {
-  id: number;
-  email: string;
-  name?: string;
-  role: UserRole;
-}
-
-interface AuthContextType {
-  user: AppUser | null;
-  isLoading: boolean;
-  signIn: (email: string, password: string) => Promise<AppUser>;
-  signUp: (email: string, password: string, name: string) => Promise<void>;
-  signOut: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import React, { useEffect, useState } from 'react';
+import { AuthContext, AppUser, DbUser, Role } from './useAuth';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AppUser | null>(null);
@@ -162,10 +127,3 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 };
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
