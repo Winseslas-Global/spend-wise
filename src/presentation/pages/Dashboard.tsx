@@ -10,7 +10,7 @@ interface FullStats extends TransactionStats {
 import { useModal } from '../../application/hooks/useModal';
 import { useViewMode } from '../../application/hooks/useViewMode';
 import { useDateFilter } from '../../application/hooks/useDateFilter';
-import { Header } from '../components/layout/Header';
+import { Summary } from '../components/layout/Summary';
 import { StatsGrid } from '../components/dashboard/StatsGrid';
 import { DateFilter } from '../components/filters/DateFilter';
 import { TransactionTable } from '../components/transactions/TransactionTable';
@@ -133,7 +133,7 @@ export const Dashboard: React.FC = () => {
     <div className="min-h-screen bg-gray-50 p-4">
       <div className="max-w-7xl mx-auto">
         <Card>
-          <Header
+          <Summary
             onNewTransaction={handleNewTransaction}
             viewMode={viewMode}
             onSwitchToList={switchToList}

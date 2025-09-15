@@ -1,4 +1,5 @@
 import { Transaction, DateRange } from '../../domain/entities/Transaction';
+import { ContactInfo } from '../../domain/entities/ContactInfo';
 
 export interface Category {
   id: number;
@@ -172,6 +173,23 @@ export const apiClient = {
       transactions,
       categories,
     };
+  },
+
+  // ContactInfo
+  getContactInfo: async (): Promise<ContactInfo> => {
+    const response = await fetch(`${API_BASE_URL}/ContactInfo/1`); // Assuming there is only one contact info with id 1
+    return response.json();
+  },
+
+  updateContactInfo: async (contactInfo: Partial<ContactInfo>): Promise<ContactInfo> => {
+    const response = await fetch(`${API_BASE_URL}/ContactInfo/1`, { // Assuming there is only one contact info with id 1
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(contactInfo),
+    });
+    return response.json();
   },
 };
 

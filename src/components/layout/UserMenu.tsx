@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthProvider';
 import { LogOut, User, Settings, Shield } from 'lucide-react'; // Ajout de Shield
 import { Link } from 'react-router-dom'; // Ajout de Link
 
 export const UserMenu: React.FC = () => {
+  const { t } = useTranslation();
   const { user, signOut } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -61,7 +63,7 @@ export const UserMenu: React.FC = () => {
                   className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md mt-1"
                 >
                   <Shield className="w-4 h-4" />
-                  Administration
+                  {t('presentation.components.layout.UserMenu.SuperUser.admin')}
                 </Link>
                 <hr className="my-1" />
               </>
@@ -72,7 +74,7 @@ export const UserMenu: React.FC = () => {
               className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md mt-1"
             >
               <User className="w-4 h-4" />
-              Profil
+              {t('presentation.components.layout.UserMenu.profile')}
             </button>
             
             <button
@@ -80,7 +82,7 @@ export const UserMenu: React.FC = () => {
               className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md"
             >
               <Settings className="w-4 h-4" />
-              Paramètres
+              {t('presentation.components.layout.UserMenu.settings')}
             </button>
             
             <hr className="my-1" />
@@ -90,7 +92,7 @@ export const UserMenu: React.FC = () => {
               className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md"
             >
               <LogOut className="w-4 h-4" />
-              Se déconnecter
+              {t('presentation.components.layout.UserMenu.logout')}
             </button>
           </div>
         </div>

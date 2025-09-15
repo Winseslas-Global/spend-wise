@@ -57,8 +57,11 @@
         "DateFilter": {
           "title": "Filter by period",
           "allTime": "All time",
+          "today": "Today",
+          "yesterday": "Yesterday",
           "last7Days": "Last 7 days",
           "last30Days": "Last 30 days",
+          "last90Days": "Last 90 days",
           "customPeriod": "Custom period",
           "startDate": "Start date",
           "endDate": "End date",
@@ -68,7 +71,44 @@
         }
       },
       "layout": {
+        "UserMenu": {
+          "SuperUser": {
+            "title": "Super User",
+            "admin": "Admin"
+          },
+          "profile": "Profile",
+          "settings": "Settings",
+          "logout": "Logout"
+        },
         "Header": {
+          "home": "Home",
+          "features": "Features",
+          "pricing": "Pricing",
+          "contact": "Contact"
+        },
+        "Footer": {
+          "description": "Take control of your finances with SpendWise. A complete solution to manage your expenses and optimize your budget.",
+          "features": {
+            "title": "Features",
+            "expenseTracking": "Expense tracking",
+            "budgeting": "Budgeting",
+            "advancedAnalytics": "Advanced analytics"
+          },
+          "support": {
+            "title": "Support",
+            "helpCenter": "Help Center",
+            "documentation": "Documentation",
+            "contactUs": "Contact Us"
+          },
+          "contact": {
+            "title": "Contact",
+            "phone": "Phone",
+            "email": "Email",
+            "address": "Address"
+          },
+          "copyright": "© {{ displayYear }} SpendWise. All rights reserved."
+        },
+        "Summary": {
           "list": "List",
           "charts": "Charts",
           "newTransaction": "New Transaction"

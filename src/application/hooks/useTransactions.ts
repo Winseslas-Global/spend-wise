@@ -25,12 +25,7 @@ export const useTransactions = (dateRange: DateRange = { startDate: '', endDate:
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
-
-
   useEffect(() => {
-
-
-
 
     const fetch = async () => {
       try {
@@ -58,17 +53,11 @@ export const useTransactions = (dateRange: DateRange = { startDate: '', endDate:
     if (user) {
       fetch();
     }
-
-
-
-  }, [currentPage, itemsPerPage, sortConfig.key, sortConfig.direction, debouncedSearchTerm, dateRange.startDate, dateRange.endDate, dateRange.period]);
+  }, [currentPage, itemsPerPage, sortConfig.key, sortConfig.direction, debouncedSearchTerm, dateRange.startDate, dateRange.endDate, dateRange.period, user]);
 
   useEffect(() => {
-    // Only reset page if filters actually changed and current page is not already 1
-    if (currentPage !== 1) {
-      setCurrentPage(1);
-    }
-  }, [sortConfig.key, sortConfig.direction, debouncedSearchTerm, dateRange.startDate, dateRange.endDate, dateRange.period, user]);
+    setCurrentPage(1);
+  }, [sortConfig.key, sortConfig.direction, debouncedSearchTerm, dateRange.startDate, dateRange.endDate, dateRange.period, user, itemsPerPage]);
 
   const refreshTransactions = useCallback(async () => {
     try {

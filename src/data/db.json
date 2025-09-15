@@ -3582,5 +3582,23 @@
       "id": 2,
       "name": "SuperUser"
     }
+  ],
+  "ContactInfo": [
+    {
+      "id": 1,
+      "address": {
+          "street": "Ecole Publique De Mimboman",
+          "city": "Yaoundé",
+          "postalCode": "---",
+          "country": "Cameroon"
+        },
+      "phone": "+237 6 72 44 51 81",
+      "email": "contact@spendwise.com",
+      "businessHours": {
+          "weekdays": "Lundi - Vendredi: 8h00 - 18h00",
+          "weekends": "Samedi: 9h00 - 13h00"
+        },
+      "emergencyContact": "+237 6 72 44 51 81"
+    }
   ]
 }

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { Transaction, DateRange, ChartData, TypeData, Category } from '../entities/Transaction';
 
 export class TransactionUseCases {
@@ -32,7 +33,7 @@ export class TransactionUseCases {
     });
   }
 
-  generateChartData(transactions: Transaction[]): ChartData[] {
+  generateChartData(transactions: Transaction[], _allCategories: Category[]): ChartData[] {
     const dailyData = transactions.reduce((acc, transaction) => {
       const date = transaction.date;
       if (!acc[date]) {

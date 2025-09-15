@@ -6,15 +6,17 @@ import i18n from './domain/utils/I18nConfig.ts';
 import { TransactionProvider } from './presentation/components/common/TransactionContext.tsx';
 import { AuthProvider } from './components/auth/AuthProvider.tsx';
 import { ProtectedRoute } from './components/auth/ProtectedRoute.tsx';
-import RoleBasedRoute from "./presentation/RoleBasedRoute.tsx"; // Ajout de l'import
+import PublicRoute from './presentation/PublicRoute';
+import RoleBasedRoute from "./presentation/RoleBasedRoute.tsx";
 
 import "./index.css";
 
 // Import pages and layouts
 import RootLayout from './application/layouts/root-layout.tsx';
 import App from "./App.tsx";
-import { AuthPage } from "./components/auth/AuthPage.tsx"; // Ajout de l'import
-import AdminDashboard from "./presentation/pages/AdminDashboard.tsx"; // Ajout de l'import
+import { AuthPage } from "./components/auth/AuthPage.tsx"; 
+import AdminDashboard from "./presentation/pages/AdminDashboard.tsx";
+import HomePage from "./presentation/pages/HomePage.tsx";
 
 type RootComponentProps = object
 
@@ -32,7 +34,7 @@ class RootComponent extends Component<RootComponentProps, RootComponentState> {
           element: <RootLayout />,
           children: [
             {
-              path: '/',
+              path: '/dashboard',
               element: (
                 <ProtectedRoute>
                   <App />
@@ -40,8 +42,12 @@ class RootComponent extends Component<RootComponentProps, RootComponentState> {
               )
             },
             {
+              path: '/',
+              element: <HomePage />
+            },
+            {
               path: '/login',
-              element: <AuthPage />
+              element: <PublicRoute><AuthPage /></PublicRoute>
             },
             {
               path: '/admin',

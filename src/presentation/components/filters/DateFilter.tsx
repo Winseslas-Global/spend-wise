@@ -35,8 +35,11 @@ export const DateFilter: React.FC<DateFilterProps> = ({
       <div className="flex flex-wrap gap-2 mb-3">
         {[
           { key: 'all', label: t('presentation.components.filters.DateFilter.allTime') },
+          { key: 'today', label: t('presentation.components.filters.DateFilter.today', 'Today') },
+          { key: 'yesterday', label: t('presentation.components.filters.DateFilter.yesterday', 'Yesterday') },
           { key: 'week', label: t('presentation.components.filters.DateFilter.last7Days') },
           { key: 'month', label: t('presentation.components.filters.DateFilter.last30Days') },
+          { key: 'last90days', label: t('presentation.components.filters.DateFilter.last90Days', 'Last 90 days') },
           { key: 'custom', label: t('presentation.components.filters.DateFilter.customPeriod') }
         ].map(({ key, label }) => (
           <button

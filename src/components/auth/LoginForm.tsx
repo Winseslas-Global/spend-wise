@@ -32,7 +32,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignUp }) => {
       if (user.role === 'Super User') {
         navigate('/admin');
       } else {
-        navigate('/');
+        navigate('/dashboard');
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('presentation.components.auth.LoginForm.genericError'));

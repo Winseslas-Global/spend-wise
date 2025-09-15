@@ -39,7 +39,7 @@ export interface TransactionStats {
 export interface DateRange {
   startDate: string;
   endDate: string;
-  period: 'all' | 'week' | 'month' | 'custom';
+  period: 'all' | 'today' | 'yesterday' | 'week' | 'month' | 'last90days' | 'custom';
 }
 
 export interface ChartData {
